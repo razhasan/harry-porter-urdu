@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ہیری پوٹر — جادوئی داستان</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f0c040;
+    --gold-light: #ffe88a;
+    --gold-dark: #b8902a;
+    --deep: #0a0612;
+    --deep2: #120820;
+    --purple: #2a0a4a;
+    --purple2: #3d1070;
+    --accent: #7b2fff;
+    --accent2: #c060ff;
+    --text: #f5ecd7;
+    --text-dim: #b8a88a;
+    --card-bg: rgba(30,10,60,0.85);
+    --star: #fffbe0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Nastaliq Urdu', serif;
+    background: var(--deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    direction: rtl;
+  }
+
+  /* Starfield background */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Floating particles */
+  .particle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatUp linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 70px 20px 40px;
+    overflow: hidden;
+  }
+
+  .lightning-bolt {
+    font-size: 3.5rem;
+    animation: boltGlow 2s ease-in-out infinite alternate;
+    display: inline-block;
+  }
+  @keyframes boltGlow {
+    from { text-shadow: 0 0 10px var(--gold), 0 0 30px var(--gold-dark); filter: brightness(1); }
+    to   { text-shadow: 0 0 20px var(--gold-light), 0 0 60px var(--gold), 0 0 100px #ff8800; filter: brightness(1.3); }
+  }
+
+  .main-title {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 700;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(240,192,64,0.6), 0 2px 8px rgba(0,0,0,0.8);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    margin: 10px 0 6px;
+    animation: titleReveal 1.2s ease forwards;
+  }
+  @keyframes titleReveal {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-dim);
+    margin-bottom: 30px;
+    animation: titleReveal 1.4s ease forwards;
+  }
+
+  .magic-line {
+    width: 80%;
+    max-width: 500px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--accent2), var(--gold), transparent);
+    margin: 0 auto 10px;
+    border-radius: 2px;
+    animation: shimmer 3s linear infinite;
+    background-size: 200% 100%;
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* Grid */
+  .movies-grid {
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 28px;
+    max-width: 1200px;
+    margin: 20px auto 60px;
+    padding: 0 24px;
+  }
+
+  /* Card */
+  .movie-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 18px;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s ease, border-color 0.35s;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    position: relative;
+    animation: cardIn 0.7s ease both;
+  }
+  .movie-card:nth-child(1)  { animation-delay: 0.05s; }
+  .movie-card:nth-child(2)  { animation-delay: 0.12s; }
+  .movie-card:nth-child(3)  { animation-delay: 0.19s; }
+  .movie-card:nth-child(4)  { animation-delay: 0.26s; }
+  .movie-card:nth-child(5)  { animation-delay: 0.33s; }
+  .movie-card:nth-child(6)  { animation-delay: 0.40s; }
+  .movie-card:nth-child(7)  { animation-delay: 0.47s; }
+  .movie-card:nth-child(8)  { animation-delay: 0.54s; }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .movie-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(123,47,255,0.4), 0 0 30px rgba(240,192,64,0.15);
+    border-color: var(--gold);
+  }
+
+  /* Card top banner */
+  .card-banner {
+    height: 7px;
+    width: 100%;
+  }
+
+  /* Card content */
+  .card-inner {
+    padding: 22px 24px 20px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    flex-direction: row-reverse;
+  }
+
+  .movie-number {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--deep);
+    flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+  }
+
+  .movie-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .card-title-block {
+    flex: 1;
+    text-align: right;
+  }
+
+  .movie-title-urdu {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.5;
+    margin-bottom: 2px;
+  }
+
+  .movie-title-en {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    font-family: Georgia, serif;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .movie-year {
+    display: inline-block;
+    background: rgba(123,47,255,0.3);
+    border: 1px solid rgba(192,96,255,0.3);
+    color: var(--accent2);
+    font-size: 0.7rem;
+    padding: 1px 8px;
+    border-radius: 20px;
+    margin-top: 4px;
+    font-family: Georgia, serif;
+    direction: ltr;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(240,192,64,0.3), transparent);
+    margin: 12px 0;
+  }
+
+  .movie-summary {
+    font-size: 1rem;
+    line-height: 2.1;
+    color: var(--text);
+    text-align: right;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: all 0.4s ease;
+  }
+
+  .movie-card.expanded .movie-summary {
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .read-more-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    margin-top: 14px;
+    background: none;
+    border: none;
+    color: var(--accent2);
+    font-family: 'Noto Nastaliq Urdu', serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.2s;
+    direction: rtl;
+  }
+  .read-more-btn:hover { color: var(--gold); }
+  .read-more-btn .arrow { transition: transform 0.3s; font-style: normal; font-size: 0.9rem; }
+  .movie-card.expanded .read-more-btn .arrow { transform: rotate(180deg); }
+
+  /* Spell tag */
+  .spell-tag {
+    display: inline-block;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 0.68rem;
+    color: var(--gold-dark);
+    background: rgba(240,192,64,0.07);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin-top: 10px;
+    direction: ltr;
+  }
+
+  /* Modal overlay */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5,0,15,0.85);
+    z-index: 100;
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: linear-gradient(135deg, #1a0535 0%, #0e0222 100%);
+    border: 1px solid rgba(240,192,64,0.4);
+    border-radius: 24px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 36px;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 60px rgba(123,47,255,0.3);
+    animation: modalPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    direction: rtl;
+    text-align: right;
+    scrollbar-width: thin;
+    scrollbar-color: var(--purple2) transparent;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,100,100,0.25); transform: rotate(90deg); }
+
+  .modal-top-bar {
+    height: 5px;
+    border-radius: 4px;
+    margin-bottom: 24px;
+  }
+
+  .modal-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+
+  .modal-subtitle {
+    font-family: Georgia, serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    direction: ltr;
+    text-align: left;
+    margin-bottom: 18px;
+  }
+
+  .modal-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+    margin: 16px 0;
+  }
+
+  .modal-body {
+    font-size: 1.05rem;
+    line-height: 2.3;
+    color: var(--text);
+  }
+
+  .modal-characters {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(123,47,255,0.12);
+    border-radius: 12px;
+    border: 1px solid rgba(123,47,255,0.25);
+  }
+  .modal-characters h4 {
+    color: var(--accent2);
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+  .char-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .char-chip {
+    background: rgba(240,192,64,0.1);
+    border: 1px solid rgba(240,192,64,0.25);
+    color: var(--gold-light);
+    font-size: 0.82rem;
+    padding: 3px 12px;
+    border-radius: 20px;
+  }
+
+  /* Footer */
+  footer {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 30px 20px 50px;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    line-height: 2;
+  }
+
+  /* Wand cursor trail */
+  .cursor-trail {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    transform: translate(-50%, -50%);
+    transition: left 0.05s, top 0.05s;
+    filter: blur(2px);
+    opacity: 0;
+    animation: trailFade 0.5s forwards;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--deep); }
+  ::-webkit-scrollbar-thumb { background: var(--purple2); border-radius: 3px; }
+
+  @media (max-width: 500px) {
+    .movies-grid { grid-template-columns: 1fr; padding: 0 14px; }
+    .modal { padding: 24px 18px; }
+    .main-title { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<header>
+  <div class="lightning-bolt">⚡</div>
+  <h1 class="main-title">ہیری پوٹر</h1>
+  <p class="subtitle">جادوئی دنیا کی آٹھ لازوال کہانیاں</p>
+  <div class="magic-line"></div>
+</header>
+
+<div class="movies-grid" id="moviesGrid"></div>
+
+<footer>
+  <div class="magic-line"></div>
+  <br>
+  ✨ &nbsp; ہاگوارٹس اسکول آف وچ کرافٹ اینڈ وزرڈری &nbsp; ✨
+  <br>
+  جادو حقیقی ہے — اگر آپ یقین رکھیں
+</footer>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-top-bar" id="modalTopBar"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-subtitle" id="modalSubtitle"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-characters" id="modalCharacters"></div>
+  </div>
+</div>
+
+<script>
+const movies = [
+  {
+    number: "۱",
+    titleUrdu: "ہیری پوٹر اور پارس پتھر",
+    titleEn: "Harry Potter and the Philosopher's Stone",
+    year: "2001",
+    icon: "🧙",
+    spell: "Alohomora",
+    colors: ["#f0c040", "#ff8c00"],
+    shortSummary: "ایک یتیم لڑکے کو پتہ چلتا ہے کہ وہ جادوگر ہے۔ ہاگوارٹس اسکول میں داخلہ ملتا ہے، نئے دوست بنتا ہے اور پارس پتھر کو بچانے کی مہم شروع ہوتی ہے۔",
+    fullSummary: "گیارہ سالہ ہیری پوٹر اپنے ظالم چچا اور چچی کے ساتھ رہتا ہے، انہیں نہیں معلوم کہ وہ جادوگر ہے۔ اپنی گیارہویں سالگرہ پر ہیری کو پتہ چلتا ہے کہ وہ جادو کی دنیا میں ایک مشہور شخصیت ہے کیونکہ جب وہ بچہ تھا تو اس نے سیاہ جادوگر وولڈیمورٹ کا جادو ناکام کر دیا تھا اور اپنے والدین کو بچانے کی کوشش میں خود بچ گیا۔ ہاگوارٹس اسکول میں ہیری رون ویزلی اور ہرمیانی گرینجر سے دوستی کرتا ہے۔ تینوں مل کر پارس پتھر کا راز جانتے ہیں جو انسان کو ابدی زندگی دے سکتا ہے۔ وولڈیمورٹ اس پتھر کو حاصل کر کے دوبارہ زندہ ہونا چاہتا ہے۔ ہیری اور اس کے دوست تمام رکاوٹیں عبور کر کے پتھر کی حفاظت کرتے ہیں۔",
+    characters: ["ہیری پوٹر", "رون ویزلی", "ہرمیانی گرینجر", "پروفیسر ڈمبلڈور", "پروفیسر سنیپ", "وولڈیمورٹ"]
+  },
+  {
+    number: "۲",
+    titleUrdu: "ہیری پوٹر اور راز کا کمرہ",
+    titleEn: "Harry Potter and the Chamber of Secrets",
+    year: "2002",
+    icon: "🐍",
+    spell: "Expelliarmus",
+    colors: ["#50c878", "#006400"],
+    shortSummary: "ہاگوارٹس میں ایک پراسرار آواز طلباء کو پتھر بنا دیتی ہے۔ راز کا کمرہ کھل جاتا ہے اور ہیری کو وولسیا کے جادوگر کے بچپن کے راز سے پردہ اٹھانا پڑتا ہے۔",
+    fullSummary: "ہیری کے دوسرے سال میں ہاگوارٹس میں عجیب واقعات ہونے لگتے ہیں۔ دیواروں پر خون میں لکھا پیغام ملتا ہے — راز کا کمرہ کھل گیا ہے، ان پر لعنت ہو جو مغل نسل سے ہیں۔ کئی طلباء پتھر ہو جاتے ہیں۔ ہیری ایک پراسرار آواز سنتا ہے جو دیواروں میں سے آتی ہے۔ ٹام ریڈل کی ڈائری کے ذریعے ہیری کو پتہ چلتا ہے کہ یہ ڈائری وولڈیمورٹ کی جوانی کی یادگار ہے۔ ہیری راز کے کمرے میں پہنچ کر باسلسک نامی زہریلے سانپ کو اس کی تلوار سے قتل کرتا ہے اور جینی ویزلی کو بچاتا ہے۔",
+    characters: ["ہیری پوٹر", "جینی ویزلی", "ڈوبی", "لوسیس مالفائے", "ٹام ریڈل", "پروفیسر لاک ہارٹ"]
+  },
+  {
+    number: "۳",
+    titleUrdu: "ہیری پوٹر اور ازکابان کا قیدی",
+    titleEn: "Harry Potter and the Prisoner of Azkaban",
+    year: "2004",
+    icon: "🐺",
+    spell: "Expecto Patronum",
+    colors: ["#4fc3f7", "#1a237e"],
+    shortSummary: "ازکابان جیل سے خطرناک قیدی سیریس بلیک فرار ہو جاتا ہے۔ ہیری کو وقت میں سفر کرنا پڑتا ہے اور اسے اپنے والد کے حقیقی دوست کا پتہ چلتا ہے۔",
+    fullSummary: "جادوگروں کی بدترین جیل ازکابان سے سیریس بلیک فرار ہو جاتا ہے جو وولڈیمورٹ کا وفادار سمجھا جاتا ہے اور ہیری کے والدین کی موت کا ذمہ دار بھی۔ اسکول میں ڈیمنٹرز کا پہرہ بٹھا دیا جاتا ہے جو خوشی چھین لیتے ہیں۔ نیا استاد پروفیسر لوپن ہیری کو پیٹرونس جادو سکھاتا ہے۔ آخر میں معلوم ہوتا ہے کہ سیریس بلیک دراصل ہیری کا گاڈ فادر ہے اور وہ بے گناہ تھا۔ ہرمیانی کے ٹائم ٹرنر سے ہیری اور ہرمیانی وقت میں پیچھے جا کر سیریس کو بچاتے ہیں۔",
+    characters: ["ہیری پوٹر", "سیریس بلیک", "پروفیسر لوپن", "پیٹر پیٹیگرو", "ہرمیانی گرینجر", "ڈیمنٹرز"]
+  },
+  {
+    number: "۴",
+    titleUrdu: "ہیری پوٹر اور آگ کا پیالہ",
+    titleEn: "Harry Potter and the Goblet of Fire",
+    year: "2005",
+    icon: "🔥",
+    spell: "Avada Kedavra",
+    colors: ["#ff6b35", "#cc0000"],
+    shortSummary: "ٹرائی وزرڈ ٹورنامنٹ میں ہیری کا نام آ جاتا ہے۔ تین خطرناک مقابلے، سازش اور آخر میں وولڈیمورٹ کی واپسی — ہیری کی زندگی کی سب سے خطرناک رات۔",
+    fullSummary: "ہاگوارٹس میں تین جادوئی اسکولوں کا ٹرائی وزرڈ ٹورنامنٹ ہوتا ہے۔ پراسرار طریقے سے آگ کے پیالے میں ہیری کا نام آ جاتا ہے جو کہ چودہ سال کا ہے، حالانکہ مقابلے کی عمر کم از کم سترہ ہونی چاہیے۔ ہیری تین خطرناک مرحلے مکمل کرتا ہے جس میں اژدہا، پانی کے اندر خفیہ مشن اور بھولی بھولیاں جیسے مقابلے شامل ہیں۔ آخری مرحلے میں ہیری اور سیڈرک ڈگ وری ٹرافی چھوتے ہیں جو انہیں براہ راست وولڈیمورٹ کے پاس لے جاتی ہے۔ سیڈرک مارا جاتا ہے اور وولڈیمورٹ ہیری کے خون سے دوبارہ جسم میں آتا ہے۔",
+    characters: ["ہیری پوٹر", "سیڈرک ڈگ وری", "وولڈیمورٹ", "باررٹی کروچ جونیئر", "فلیور ڈیلاکور", "ویکٹر کرم"]
+  },
+  {
+    number: "۵",
+    titleUrdu: "ہیری پوٹر اور فینکس کی انجمن",
+    titleEn: "Harry Potter and the Order of the Phoenix",
+    year: "2007",
+    icon: "🦅",
+    spell: "Crucio",
+    colors: ["#9c27b0", "#4a148c"],
+    shortSummary: "وزارت جادو وولڈیمورٹ کی واپسی کو جھٹلاتی ہے۔ ہیری پر ظلم ہوتا ہے، ایک خفیہ انجمن بنتی ہے اور محکمہ اسرار میں حتمی لڑائی میں ہیری کا گاڈ فادر شہید ہو جاتا ہے۔",
+    fullSummary: "وولڈیمورٹ کی واپسی کے باوجود وزارت جادو اسے تسلیم کرنے سے انکار کر دیتی ہے اور ہیری کو جھوٹا قرار دیتی ہے۔ اسکول میں وزارت کی ایجنٹ ڈولوریس امبریج کو پرنسپل بنا دیا جاتا ہے جو طلباء پر ظلم کرتی ہے۔ ہیری اور اس کے دوست خفیہ طور پر ڈمبلڈور آرمی بناتے ہیں اور دفاعی جادو سیکھتے ہیں۔ وولڈیمورٹ ہیری کو ایک پیشینگوئی چرانے کے لیے محکمہ اسرار بھیجتا ہے۔ وہاں وزارت کے عہدیداروں اور ڈیتھ ایٹرز کے درمیان لڑائی ہوتی ہے جس میں سیریس بلیک مارا جاتا ہے۔",
+    characters: ["ہیری پوٹر", "سیریس بلیک", "ڈولوریس امبریج", "لونا لَوگُڈ", "نِمفاڈورا ٹونکس", "بیلاٹریکس لیسٹرینج"]
+  },
+  {
+    number: "۶",
+    titleUrdu: "ہیری پوٹر اور نیم خالص شہزادہ",
+    titleEn: "Harry Potter and the Half-Blood Prince",
+    year: "2009",
+    icon: "📖",
+    spell: "Sectumsempra",
+    colors: ["#607d8b", "#263238"],
+    shortSummary: "ڈمبلڈور ہیری کو وولڈیمورٹ کی کمزوری بتاتا ہے — ہورکروکس۔ درمیان میں ڈریکو مالفائے کا ایک خطرناک مشن اور سال کے آخر میں ہیری کی دنیا بکھر جاتی ہے۔",
+    fullSummary: "ڈمبلڈور ہیری کو وولڈیمورٹ کے ماضی سے آگاہ کرتا ہے۔ وولڈیمورٹ نے اپنی روح کے سات ٹکڑے کر کے سات چیزوں میں چھپائے ہیں جنہیں ہورکروکس کہتے ہیں — جب تک وہ موجود ہیں وولڈیمورٹ مر نہیں سکتا۔ ہیری ایک پرانی جادو کی کتاب پاتا ہے جس پر لکھا ہے نیم خالص شہزادہ — جو بعد میں پروفیسر سنیپ نکلتا ہے۔ ڈریکو مالفائے کو ڈیتھ ایٹرز کے ذریعے ڈمبلڈور کو قتل کرنے کا مشن ملتا ہے۔ آخر میں پروفیسر سنیپ ڈمبلڈور کو قتل کر دیتا ہے جو ہیری کے لیے ایک ناقابل یقین صدمہ ہوتا ہے۔",
+    characters: ["ہیری پوٹر", "پروفیسر ڈمبلڈور", "پروفیسر سنیپ", "ڈریکو مالفائے", "ہرمیانی گرینجر", "رون ویزلی"]
+  },
+  {
+    number: "۷",
+    titleUrdu: "ہیری پوٹر اور موت کے تحفے — حصہ اول",
+    titleEn: "Harry Potter and the Deathly Hallows – Part 1",
+    year: "2010",
+    icon: "🏕️",
+    spell: "Horcrux",
+    colors: ["#78909c", "#37474f"],
+    shortSummary: "ہاگوارٹس چھوڑ کر تینوں دوست ہورکروکس تلاش کرنے نکلتے ہیں۔ وولڈیمورٹ کی حکومت قائم ہو جاتی ہے اور ڈوبی شہید ہو جاتا ہے۔",
+    fullSummary: "وولڈیمورٹ نے وزارت جادو اور ہاگوارٹس پر قبضہ کر لیا ہے۔ ہیری، رون اور ہرمیانی مل کر ہورکروکس تلاش کرنے نکل پڑتے ہیں بغیر کسی رہنمائی کے۔ وہ جنگل جنگل بھٹکتے ہیں، خطرات کا سامنا کرتے ہیں۔ تینوں کے درمیان تناؤ پیدا ہوتا ہے خاص طور پر ایک ہورکروکس لاکٹ کے اثر سے۔ انہیں موت کے تین تحفوں کا علم ہوتا ہے — ایک لاٹھی، ایک پتھر اور ایک چادر جو مل کر موت کے آقا کو ناقابل شکست بناتے ہیں۔ ڈوبی گرفتاری سے بچاتے ہوئے بیلاٹریکس کے خنجر سے شہید ہو جاتا ہے۔",
+    characters: ["ہیری پوٹر", "رون ویزلی", "ہرمیانی گرینجر", "ڈوبی", "بیلاٹریکس لیسٹرینج", "نارسیسا مالفائے"]
+  },
+  {
+    number: "۸",
+    titleUrdu: "ہیری پوٹر اور موت کے تحفے — حصہ دوم",
+    titleEn: "Harry Potter and the Deathly Hallows – Part 2",
+    year: "2011",
+    icon: "⚔️",
+    spell: "Avada Kedavra / Expelliarmus",
+    colors: ["#f44336", "#b71c1c"],
+    shortSummary: "ہاگوارٹس کی آخری لڑائی شروع ہوتی ہے۔ سنیپ کی اصلیت سامنے آتی ہے، ہیری کو موت قبول کرنی پڑتی ہے اور آخرکار وولڈیمورٹ ہمیشہ کے لیے ختم ہو جاتا ہے۔",
+    fullSummary: "آخری ہورکروکس تلاش کرتے کرتے ہیری اور اس کے دوستوں کو ہاگوارٹس واپس آنا پڑتا ہے۔ ہاگوارٹس کی عظیم جنگ شروع ہوتی ہے۔ سنیپ کی موت کے وقت ہیری کو اس کی یادیں ملتی ہیں جس سے پتہ چلتا ہے کہ سنیپ ہمیشہ ہیری کی ماں لیلی سے محبت کرتا تھا اور وہ دراصل ڈمبلڈور کا سب سے وفادار تھا۔ ہیری کو معلوم ہوتا ہے کہ خود اس کا جسم ایک ہورکروکس ہے اور وولڈیمورٹ کو مارنے کے لیے ہیری کو خود مرنا ہوگا۔ ہیری موت کو قبول کرتا ہے لیکن واپس آ جاتا ہے۔ آخری جنگ میں ہیری اپنے جادو سے وولڈیمورٹ کو ہمیشہ کے لیے ختم کر دیتا ہے۔",
+    characters: ["ہیری پوٹر", "پروفیسر سنیپ", "نیویل لانگ باٹم", "وولڈیمورٹ", "رون ویزلی", "ہرمیانی گرینجر"]
+  }
+];
+
+// ---- Render cards ----
+const grid = document.getElementById('moviesGrid');
+movies.forEach((m, i) => {
+  const card = document.createElement('div');
+  card.className = 'movie-card';
+  card.innerHTML = `
+    <div class="card-banner" style="background:linear-gradient(90deg,${m.colors[0]},${m.colors[1]})"></div>
+    <div class="card-inner">
+      <div class="card-header">
+        <div class="movie-number" style="background:linear-gradient(135deg,${m.colors[0]},${m.colors[1]})">${m.number}</div>
+        <span class="movie-icon">${m.icon}</span>
+        <div class="card-title-block">
+          <div class="movie-title-urdu">${m.titleUrdu}</div>
+          <div class="movie-title-en">${m.titleEn}</div>
+          <span class="movie-year">${m.year}</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="movie-summary">${m.shortSummary}</div>
+      <div class="spell-tag">✦ ${m.spell}</div>
+      <button class="read-more-btn" onclick="openModal(${i})">
+        <span class="arrow">▼</span>
+        <span>مزید پڑھیں</span>
+      </button>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+// ---- Modal ----
+function openModal(i) {
+  const m = movies[i];
+  document.getElementById('modalTopBar').style.background = `linear-gradient(90deg,${m.colors[0]},${m.colors[1]})`;
+  document.getElementById('modalTitle').textContent = m.titleUrdu;
+  document.getElementById('modalSubtitle').textContent = `${m.titleEn} — ${m.year}`;
+  document.getElementById('modalBody').textContent = m.fullSummary;
+  const charsEl = document.getElementById('modalCharacters');
+  charsEl.innerHTML = `<h4>اہم کردار</h4><div class="char-list">${m.characters.map(c=>`<span class="char-chip">${c}</span>`).join('')}</div>`;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', e => { if(e.target===document.getElementById('modalOverlay')) closeModal(); });
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// ---- Starfield ----
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initStars();
+}
+function initStars() {
+  stars = Array.from({length: 160}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5 + 0.3,
+    alpha: Math.random(),
+    speed: Math.random() * 0.003 + 0.001,
+    twinkleOffset: Math.random() * Math.PI * 2
+  }));
+}
+function drawStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    const a = 0.3 + 0.7 * Math.abs(Math.sin(t * s.speed * 60 + s.twinkleOffset));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,251,224,${a})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+requestAnimationFrame(drawStars);
+
+// ---- Floating particles ----
+const particleColors = ['#f0c040','#c060ff','#7b2fff','#ff8800','#4fc3f7'];
+function spawnParticle() {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 5 + 2;
+  p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}vw;background:${particleColors[Math.floor(Math.random()*particleColors.length)]};animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*2}s;filter:blur(${Math.random()*2}px)`;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 12000);
+}
+setInterval(spawnParticle, 600);
+</script>
+</body>
+</html>
